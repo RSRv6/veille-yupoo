@@ -1,0 +1,31 @@
+name: Photos commande Yupoo
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        type: boolean
+        default: true
+concurrency:
+  group: yupoo
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: etat
+          key: yupoo-etat-${{ github.run_id }}
+          restore-keys: yupoo-etat-
+      - run: pip install requests && python yupoo.py
+        env:
+          TEST: ${{ inputs.test }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: etat
+          key: yupoo-etat-${{ github.run_id }}
